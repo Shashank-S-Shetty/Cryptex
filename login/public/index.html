@@ -37,15 +37,16 @@
             <a href="#" class="social-icon">
               <i class="fab fa-twitter"></i>
             </a>
-            <a href="#" class="social-icon">
-              <i class="fab fa-google" id="google-signin" style="cursor: pointer; font-size: 24px;"></i>
+            <!-- Fix: unique id for sign-in google button -->
+            <a href="#" class="social-icon" id="google-signin-btn">
+              <i class="fab fa-google" style="cursor: pointer; font-size: 24px;"></i>
             </a>
             <a href="#" class="social-icon">
               <i class="fab fa-linkedin-in"></i>
             </a>
           </div>
         </form>
-        
+
         <form action="#" class="sign-up-form">
           <h2 class="title">Sign up</h2>
           <div class="input-field">
@@ -69,8 +70,9 @@
             <a href="#" class="social-icon">
               <i class="fab fa-twitter"></i>
             </a>
-            <a href="#" class="social-icon">
-              <i class="fab fa-google" id="google-signin" style="cursor: pointer; font-size: 24px;"></i>
+            <!-- Fix: unique id for sign-up google button -->
+            <a href="#" class="social-icon" id="google-signup-btn">
+              <i class="fab fa-google" style="cursor: pointer; font-size: 24px;"></i>
             </a>
             <a href="#" class="social-icon">
               <i class="fab fa-linkedin-in"></i>
@@ -116,41 +118,50 @@
   </div>
 
   <script src="app.js"></script>
-  <script src="your-project/server.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <script>
-    // Initialize Google OAuth Client
-      const clientID = '221340987592-ffcumah41th174f4ggsctmb0kmjec0j9.apps.googleusercontent.com'; // Replace with your actual Client ID
-    
-    window.onload = () => {
-        google.accounts.id.initialize({
-          client_id: clientID,
-          callback: handleCredentialResponse
-        });
+    // Google OAuth Client ID — must match the one used in server.js
+    const GOOGLE_CLIENT_ID = '221340987592-f6rqd5frd1jnvefsrv2ne5iq0evaqpuc.apps.googleusercontent.com';
 
-      document.getElementById('google-signin').addEventListener('click', () => {
-        google.accounts.id.prompt(); // Show the One Tap dialog
+    window.onload = () => {
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleCredentialResponse
+      });
+
+      // Both google buttons trigger the same One Tap prompt
+      document.getElementById('google-signin-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        google.accounts.id.prompt();
+      });
+
+      document.getElementById('google-signup-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        google.accounts.id.prompt();
       });
     };
 
-      function handleCredentialResponse(response) {
-        // Handle the response from Google OAuth
-        console.log('Google ID Token:', response.credential);
+    function handleCredentialResponse(response) {
+      console.log('Google ID Token received');
 
-      // Optionally, send the ID token to your backend server for verification
       fetch('/auth/google', {
         method: 'POST',
-      headers: {'Content-Type': 'application/json' },
-      body: JSON.stringify({token: response.credential })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: response.credential })
       })
         .then(res => res.json())
-        .then(data => console.log('Server Response:', data))
+        .then(data => {
+          if (data.message === 'Authentication successful') {
+            window.location.href = '/main';
+          } else {
+            alert('Google sign-in failed: ' + data.message);
+          }
+        })
         .catch(error => console.error('Error:', error));
     }
   </script>
 
-  </script>
 </body>
 
 </html>

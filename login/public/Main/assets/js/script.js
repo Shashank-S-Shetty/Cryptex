@@ -11,7 +11,7 @@ const addEventOnElem = function (elem, type, callback) {
   } else {
     elem.addEventListener(type, callback);
   }
-}
+};
 
 /**
  * Section scrolling and active nav link
@@ -51,7 +51,7 @@ const toggleNavbar = function () {
   navbar.classList.toggle("active");
   navToggler.classList.toggle("active");
   document.body.classList.toggle("active");
-}
+};
 
 addEventOnElem(navToggler, "click", toggleNavbar);
 
@@ -59,7 +59,7 @@ const closeNavbar = function () {
   navbar.classList.remove("active");
   navToggler.classList.remove("active");
   document.body.classList.remove("active");
-}
+};
 
 addEventOnElem(navbarLinks, "click", closeNavbar);
 
@@ -74,7 +74,7 @@ const activeHeader = function () {
   } else {
     header.classList.remove("active");
   }
-}
+};
 
 addEventOnElem(window, "scroll", activeHeader);
 
@@ -85,7 +85,7 @@ const addToFavBtns = document.querySelectorAll("[data-add-to-fav]");
 
 const toggleActive = function () {
   this.classList.toggle("active");
-}
+};
 
 addEventOnElem(addToFavBtns, "click", toggleActive);
 
@@ -96,19 +96,19 @@ const scrollSections = document.querySelectorAll("[data-section]");
 
 const scrollReveal = function () {
   scrollSections.forEach(section => {
-    if (section.getBoundingClientRect().top < window.innerHeight-1.5) {
+    if (section.getBoundingClientRect().top < window.innerHeight - 1.5) {
       section.classList.add("active");
     } else {
       section.classList.remove("active");
     }
   });
-}
+};
 
 scrollReveal();
 addEventOnElem(window, "scroll", scrollReveal);
 
 /**
- * Pop-up functionality
+ * Pop-up (Explore More) functionality
  */
 const exploreMoreBtn = document.getElementById("exploreMore");
 const popup = document.getElementById("popup");
@@ -152,26 +152,18 @@ window.addEventListener("click", (event) => {
     }, 500);
   }
 });
-'use strict';
 
 /**
- * Add event on element
+ * Wallet & Coin Trading
  */
-const addEventOnElemnt = function (elem, type, callback) {
-  if (elem.length > 1) {
-    for (let i = 0; i < elem.length; i++) {
-      elem[i].addEventListener(type, callback);
-    }
-  } else {
-    elem.addEventListener(type, callback);
-  }
-}
 
-// Initialize wallet and account balance
-let walletCoins = []; // Array to store coins in the wallet
-let accountBalance = 500000000; // Set initial balance to 500000000
+let walletCoins = [];
+let accountBalance = 500000000; // Initial balance ₹50,00,00,000
 
-// Load wallet data and account balance from localStorage if available
+// Track the currently viewed coin in popup2
+let currentPopupCoin = 'bitcoin';
+
+// Load wallet data and account balance from localStorage
 function loadWalletData() {
   const storedCoins = localStorage.getItem("walletCoins");
   const storedBalance = localStorage.getItem("accountBalance");
@@ -194,12 +186,13 @@ function saveWalletData() {
 
 // Update the account balance display
 function updateAccountBalance() {
-  document.getElementById("account-balance").textContent = `My Account Balance: ₹${accountBalance.toLocaleString('en-IN')}`;
+  document.getElementById("account-balance").textContent =
+    `My Account Balance: ₹${accountBalance.toLocaleString('en-IN')}`;
 }
 
 // Open wallet popup
 function openWallet(event) {
-  if (event) event.preventDefault(); // Prevent default scroll behavior
+  if (event) event.preventDefault();
   document.getElementById("popup-title").textContent = "My Crypto Wallet";
 
   if (walletCoins.length === 0) {
@@ -219,10 +212,10 @@ function closeWallet() {
   document.getElementById("wallet-popup").classList.remove("show");
 }
 
-// Update the wallet coin list with sell button
+// Update the wallet coin list with sell buttons
 function updateCoinList() {
   const walletList = document.getElementById("wallet-coins-list");
-  walletList.innerHTML = ""; // Clear existing list
+  walletList.innerHTML = "";
 
   if (walletCoins.length === 0) {
     document.getElementById("wallet-empty-message").style.display = "block";
@@ -237,7 +230,7 @@ function updateCoinList() {
 
       coinItem.innerHTML = `
         <img src="${coin.imageSrc}" alt="${coin.name} logo" width="30" height="30">
-        <span>${coin.name} - ₹${coin.price}</span>
+        <span>${coin.name} - ₹${Number(coin.price).toLocaleString('en-IN')}</span>
         <button class="sell-btn" onclick="sellCoin(${index}, '${coin.name}')">Sell</button>
       `;
 
@@ -248,20 +241,19 @@ function updateCoinList() {
 
 // Sell a coin and update the wallet
 async function sellCoin(index, coinName) {
-  const coinPrice = await getCoinRealPrice(coinName); // Fetch real-time price from API
+  const coinPrice = await getCoinRealPrice(coinName);
 
   const sellMessage = document.getElementById("sell-message");
   sellMessage.style.display = "block";
 
   setTimeout(() => {
     sellMessage.style.display = "none";
-
-    accountBalance += coinPrice; // Add the real price back to the balance
+    accountBalance += coinPrice;
     updateAccountBalance();
-    walletCoins.splice(index, 1); // Remove coin from wallet
-    saveWalletData(); // Save updated wallet data
-    updateCoinList(); // Update wallet display
-  }, 2000); // Delay for showing the sell confirmation
+    walletCoins.splice(index, 1);
+    saveWalletData();
+    updateCoinList();
+  }, 2000);
 }
 
 // Get real-time coin price from the CoinGecko API
@@ -272,7 +264,7 @@ async function getCoinRealPrice(coinName) {
     const data = await response.json();
 
     if (data && data.length > 0) {
-      return data[0].current_price; // Return the real price in INR
+      return data[0].current_price;
     } else {
       console.error('Coin not found:', coinName);
       return 0;
@@ -283,50 +275,75 @@ async function getCoinRealPrice(coinName) {
   }
 }
 
-// Buy a coin and redirect to payment page
-async function buyCoin(coinName, coinImageSrc) {
-  window.open('Payment/index.html', '_blank');
-  const realPrice = await getCoinRealPrice(coinName); // Fetch real-time price from API
-  
-  // Open the wallet pop-up immediately
-  openWallet();
-
-  // Check if there's enough balance to buy the coin using real-time price
-  if (accountBalance >= realPrice) {
-    const successMessage = document.getElementById("success-message");
-    successMessage.style.display = "block";
-    successMessage.textContent = "Congratulations, coin bought!";
-
-    setTimeout(() => {
-      successMessage.style.display = "none";
-      accountBalance -= realPrice;  // Deduct the real price from the balance
-      updateAccountBalance();
-      walletCoins.push({ name: coinName, price: realPrice, imageSrc: coinImageSrc });
-
-      document.getElementById("wallet-empty-message").style.display = "none";
-      document.getElementById("wallet-coins-list").style.display = "block";
-
-      saveWalletData();  // Save updated wallet data
-      updateCoinList();  // Update wallet coin list
-    }, 2000); // Delay to show the success message
-  } else {
-    // Display low balance message if not enough funds
-    const lowBalanceMessage = document.getElementById("success-message");
-    lowBalanceMessage.style.display = "block";
-    lowBalanceMessage.textContent = "Low Balance";
-
-    setTimeout(() => {
-      lowBalanceMessage.style.display = "none";
-    }, 2000);
+/**
+ * Fetch real-time price for a single coin and display it.
+ * Used for initial page load display.
+ */
+async function fetchRealTimePrice(coinName) {
+  try {
+    const price = await getCoinRealPrice(coinName);
+    const priceElement = document.getElementById(`${coinName.toLowerCase()}-price`);
+    if (priceElement && price > 0) {
+      priceElement.textContent = `₹${Math.round(price).toLocaleString('en-IN')}`;
+    }
+  } catch (error) {
+    console.error('Error fetching real-time price:', error);
   }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-  const coinName = 'ethereum'; // Replace with the default or selected coin name
-  fetchRealTimePrice(coinName);
-});
+/**
+ * Buy a coin — opens the payment page first, then only adds to wallet
+ * after the user completes payment (via localStorage flag set by payment page).
+ */
+async function buyCoin(coinName, coinImageSrc) {
+  const realPrice = await getCoinRealPrice(coinName);
 
-// Fetch the real-time crypto data for the table
+  if (accountBalance < realPrice) {
+    openWallet();
+    const lowBalanceMessage = document.getElementById("success-message");
+    lowBalanceMessage.style.display = "block";
+    lowBalanceMessage.textContent = "Low Balance";
+    setTimeout(() => { lowBalanceMessage.style.display = "none"; }, 2000);
+    return;
+  }
+
+  // Store pending purchase details so the payment page can confirm it
+  localStorage.setItem("pendingCoin", JSON.stringify({
+    name: coinName,
+    price: realPrice,
+    imageSrc: coinImageSrc
+  }));
+
+  // Open payment page; wallet will be updated when user returns (see DOMContentLoaded below)
+  window.open('Payment/index.html', '_blank');
+}
+
+// Check if a payment was just completed (payment page sets this flag)
+function checkPendingPurchase() {
+  const paymentDone = localStorage.getItem("paymentComplete");
+  const pendingCoin = localStorage.getItem("pendingCoin");
+
+  if (paymentDone === "true" && pendingCoin) {
+    const coin = JSON.parse(pendingCoin);
+    accountBalance -= coin.price;
+    walletCoins.push({ name: coin.name, price: coin.price, imageSrc: coin.imageSrc });
+    saveWalletData();
+    updateAccountBalance();
+
+    // Clear flags
+    localStorage.removeItem("paymentComplete");
+    localStorage.removeItem("pendingCoin");
+
+    // Show success in wallet
+    openWallet();
+    const successMessage = document.getElementById("success-message");
+    successMessage.style.display = "block";
+    successMessage.textContent = "🎉 Congratulations, coin bought!";
+    setTimeout(() => { successMessage.style.display = "none"; }, 3000);
+  }
+}
+
+// Fetch the real-time crypto data for the market table
 async function fetchCryptoData() {
   try {
     const apiUrl = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=inr&ids=bitcoin,ethereum,tether,solana,ripple,cardano,dogecoin,avalanche-2';
@@ -336,19 +353,16 @@ async function fetchCryptoData() {
     data.forEach(coin => {
       const coinId = coin.id;
 
-      // Update price
       const priceElement = document.getElementById(`${coinId}-price`);
       if (priceElement) {
         priceElement.textContent = `₹${Math.round(coin.current_price).toLocaleString('en-IN')}`;
       }
 
-      // Update market cap
       const marketCapElement = document.getElementById(`${coinId}-market-cap`);
       if (marketCapElement) {
         marketCapElement.textContent = `₹${Math.round(coin.market_cap).toLocaleString('en-IN')}`;
       }
 
-      // Update price change
       const changeElement = document.getElementById(`${coinId}-change`);
       if (changeElement) {
         const priceChange = parseFloat(coin.price_change_percentage_24h);
@@ -362,33 +376,33 @@ async function fetchCryptoData() {
   }
 }
 
-
-// Load wallet data and fetch initial data
+// Load wallet data and fetch initial crypto data on page load
 document.addEventListener("DOMContentLoaded", () => {
   loadWalletData();
+  checkPendingPurchase();
   fetchCryptoData();
   setInterval(fetchCryptoData, 60000); // Refresh every 60 seconds
 });
-// Function to open a popup with real-time data of the selected coin
-let chartInstance = null; // Global variable to hold chart instance
+
+/**
+ * Coin detail popup (popup2) with real-time data and chart
+ */
+let chartInstance = null;
 
 function openPopup2(name) {
-  const apiUrl = `https://api.coingecko.com/api/v3/coins/${name.toLowerCase()}`;
-  const historyApiUrl = `https://api.coingecko.com/api/v3/coins/${name.toLowerCase()}/market_chart?vs_currency=inr&days=7`;
+  currentPopupCoin = name.toLowerCase(); // Track current coin for chart updates
 
-  // Fetch both real-time and historical data in parallel
+  const apiUrl = `https://api.coingecko.com/api/v3/coins/${currentPopupCoin}`;
+  const historyApiUrl = `https://api.coingecko.com/api/v3/coins/${currentPopupCoin}/market_chart?vs_currency=inr&days=7`;
+
   Promise.all([fetch(apiUrl), fetch(historyApiUrl)])
     .then(async ([realTimeResponse, historyResponse]) => {
       const data = await realTimeResponse.json();
       const historyData = await historyResponse.json();
 
-      // Extract and display real-time data
       displayRealTimeData(data);
-
-      // Process and display historical data in chart
       displayChartData(historyData, 'prices');
 
-      // Show the popup after all data is loaded
       document.getElementById("popup2").style.display = "flex";
     })
     .catch(error => {
@@ -402,12 +416,16 @@ function displayRealTimeData(data) {
   document.getElementById("coin-name").innerText = data.name;
   document.getElementById("coin-price").innerText = "Price: ₹" + data.market_data.current_price.inr.toLocaleString('en-IN');
   document.getElementById("coin-marketcap").innerText = "₹" + data.market_data.market_cap.inr.toLocaleString('en-IN');
-  document.getElementById("coin-fully-diluted-valuation").innerText = "₹" + data.market_data.fully_diluted_valuation.inr.toLocaleString('en-IN');
+  document.getElementById("coin-fully-diluted-valuation").innerText = "₹" + (data.market_data.fully_diluted_valuation.inr
+    ? data.market_data.fully_diluted_valuation.inr.toLocaleString('en-IN')
+    : 'N/A');
   document.getElementById("coin-total-volume").innerText = "₹" + data.market_data.total_volume.inr.toLocaleString('en-IN');
   document.getElementById("coin-low-24h").innerText = "₹" + data.market_data.low_24h.inr.toLocaleString('en-IN');
   document.getElementById("coin-high-24h").innerText = "₹" + data.market_data.high_24h.inr.toLocaleString('en-IN');
   document.getElementById("coin-circulating-supply").innerText = data.market_data.circulating_supply.toLocaleString();
-  document.getElementById("coin-max-supply").innerText = data.market_data.max_supply ? data.market_data.max_supply.toLocaleString() : 'N/A';
+  document.getElementById("coin-max-supply").innerText = data.market_data.max_supply
+    ? data.market_data.max_supply.toLocaleString()
+    : 'N/A';
   document.getElementById("coin-marketcap-rank").innerText = data.market_cap_rank;
 
   const priceChange24H = data.market_data.price_change_percentage_24h;
@@ -467,7 +485,7 @@ function displayChartData(historyData, dataType) {
         legend: { display: false },
         tooltip: {
           callbacks: {
-            label: function(context) {
+            label: function (context) {
               return `₹${context.parsed.y.toLocaleString('en-IN')}`;
             }
           }
@@ -477,9 +495,10 @@ function displayChartData(historyData, dataType) {
   });
 }
 
+// Fix: use currentPopupCoin instead of hardcoded 'bitcoin'
 function updateChart(dataType, days) {
-  const historyApiUrl = `https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=inr&days=${days}`;
-  
+  const historyApiUrl = `https://api.coingecko.com/api/v3/coins/${currentPopupCoin}/market_chart?vs_currency=inr&days=${days}`;
+
   fetch(historyApiUrl)
     .then(response => response.json())
     .then(historyData => displayChartData(historyData, dataType))
@@ -488,21 +507,18 @@ function updateChart(dataType, days) {
 
 function displayErrorData(name) {
   document.getElementById("coin-name").innerText = name;
-  document.getElementById("coin-price").innerText = "Data not available";
-  document.getElementById("coin-marketcap").innerText = "Data not available";
-  document.getElementById("coin-fully-diluted-valuation").innerText = "Data not available";
-  document.getElementById("coin-total-volume").innerText = "Data not available";
-  document.getElementById("coin-low-24h").innerText = "Data not available";
-  document.getElementById("coin-high-24h").innerText = "Data not available";
-  document.getElementById("coin-circulating-supply").innerText = "Data not available";
-  document.getElementById("coin-max-supply").innerText = "Data not available";
-  document.getElementById("coin-marketcap-rank").innerText = "Data not available";
-  
+  const fields = [
+    "coin-price", "coin-marketcap", "coin-fully-diluted-valuation",
+    "coin-total-volume", "coin-low-24h", "coin-high-24h",
+    "coin-circulating-supply", "coin-max-supply", "coin-marketcap-rank"
+  ];
+  fields.forEach(id => {
+    document.getElementById(id).innerText = "Data not available";
+  });
+
   document.getElementById("popup2").style.display = "flex";
 }
 
 function closePopup2() {
   document.getElementById("popup2").style.display = "none";
 }
-
-

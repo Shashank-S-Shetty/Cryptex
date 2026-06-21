@@ -21,7 +21,7 @@ signUpForm.addEventListener("submit", async (e) => {
   const email = signUpForm.querySelector('input[placeholder="Email"]').value;
   const password = signUpForm.querySelector('input[placeholder="Password"]').value;
 
-  const response = await fetch('http://localhost:3000/signup', {
+  const response = await fetch('/signup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, email, password })
@@ -30,33 +30,34 @@ signUpForm.addEventListener("submit", async (e) => {
   const data = await response.json();
 
   if (response.status === 201) {
-    alert(data.message);  // Sign up successful
-    signUpForm.reset();   // Clear the form
-    container.classList.remove("sign-up-mode"); // Switch to sign-in form
+    alert(data.message);
+    signUpForm.reset();
+    container.classList.remove("sign-up-mode");
   } else {
-    alert(data.message);  // Error during sign up
+    alert(data.message);
   }
 });
 
 // Handle Sign-In Form submission
 signInForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  
+
   const username = signInForm.querySelector('input[placeholder="Username"]').value;
   const password = signInForm.querySelector('input[placeholder="Password"]').value;
-  
-  const response = await fetch('http://localhost:3000/signin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
+
+  const response = await fetch('/signin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password })
   });
 
   const data = await response.json();
-  
+
   if (response.ok) {
-      alert(data.message);  // Sign in successful
-      window.location.href = 'Main/index_main.html';  // Redirect to protected route
+    alert(data.message);
+    // Redirect to the server-protected route so session is verified server-side
+    window.location.href = '/main';
   } else {
-      alert(data.message || 'Sign in failed.');  // Error during sign in
+    alert(data.message || 'Sign in failed.');
   }
 });
