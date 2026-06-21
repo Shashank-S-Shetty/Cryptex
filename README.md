@@ -1,4 +1,4 @@
-# Cryptex 🪙
+# Cryptex 
 
 A full-stack cryptocurrency trading platform where users can sign up, log in, view live market prices, buy/sell crypto coins, and process payments — all in one place.
 
@@ -198,12 +198,7 @@ User returns to main   →  Wallet updated, balance deducted, coin added
 
 ---
 
-## 👥 Team
+## 👨‍💻 Author
 
-**Team Web Wizards** — PES University
+**Shashank S Shetty**
 
----
-
-## 📄 License
-
-This project is for educational purposes.
